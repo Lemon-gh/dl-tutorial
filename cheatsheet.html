@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>核心概念速查手册 | 神经网络与深度学习教程</title>
+<meta name="description" content="深度学习速查手册：训练循环、PyTorch API、激活函数、损失函数、优化器、CNN/RNN 形状推导与常见报错排查。">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<div class="progress-bar" id="progress-bar"></div>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="index.html"><span class="brand-mark">神</span><span class="brand-text">神经网络与深度学习<small>INTERACTIVE TUTORIAL</small></span></a>
+    <nav class="top-nav"><a href="index.html">首页</a><a href="chapters/01-intro.html">课程</a><a href="cheatsheet.html">速查</a><a href="code.html">代码索引</a></nav>
+    <div class="header-actions">
+      <button class="search-trigger" aria-label="搜索"><span>搜索章节、概念、API…</span><kbd>Ctrl K</kbd></button>
+      <button class="icon-btn" id="theme-toggle" aria-label="切换主题">☾</button>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div id="chapter-nav"></div>
+    <div class="side-divider"></div>
+    <div id="toc-wrap">
+      <p class="side-title">速查目录</p>
+      <ul class="toc-list">
+        <li><a href="#loop">训练循环模板</a></li>
+        <li><a href="#tensor">张量操作</a></li>
+        <li><a href="#activation">激活函数</a></li>
+        <li><a href="#loss">损失函数</a></li>
+        <li><a href="#optimizer">优化器与调度</a></li>
+        <li><a href="#cnn">CNN 形状推导</a></li>
+        <li><a href="#rnn">RNN 形状速查</a></li>
+        <li><a href="#debug">报错排查</a></li>
+      </ul>
+    </div>
+    <div class="side-card"><strong>使用方式</strong><br>遇到忘了的 API 或公式，按 <code>Ctrl+K</code> 直接搜。</div>
+  </aside>
+
+  <main class="content">
+    <div class="article-head">
+      <span class="kicker">CHAPTER 07 · 工具</span>
+      <h1>核心概念速查手册</h1>
+      <p class="lead">把课程里最容易忘的公式、API 和形状约定压缩到一页。写代码卡住时，来这里查一眼就能继续。</p>
+      <div class="article-meta"><span class="pill primary">随时查阅</span><span class="pill">PyTorch</span><span class="pill">公式 + 代码对照</span></div>
+    </div>
+
+    <h2 id="loop">1. 训练循环模板</h2>
+    <div class="formula">前向 → 损失 → 零梯度 → 反向传播 → 参数更新</div>
+    <div class="code-block"><div class="code-head"><span class="lang">PYTHON</span><span class="file">万能五步</span></div><pre><code>model.train()
+for x, y in loader:
+    pred = model(x)                 # 1. 前向
+    loss = criterion(pred, y)       # 2. 损失
+    optimizer.zero_grad()           # 3. 清零梯度
+    loss.backward()                 # 4. 反向传播
+    optimizer.step()                # 5. 更新参数
+
+model.eval()
+with torch.no_grad():
+    pred = model(x_test)            # 评估时关闭梯度记录</code></pre></div>
+    <div class="callout tip"><div class="callout-title">顺序不能乱</div><p><code>zero_grad()</code> 必须在 <code>backward()</code> 之前；<code>step()</code> 必须在 <code>backward()</code> 之后。否则梯度会累加或参数不更新。</p></div>
+
+    <h2 id="tensor">2. 张量操作速查</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>想做的事</th><th>API</th><th>示例</th></tr></thead>
+      <tbody>
+        <tr><td>从数据创建</td><td><code>torch.tensor()</code></td><td><code>torch.tensor([[1,2],[3,4]])</code></td></tr>
+        <tr><td>全 0 / 全 1</td><td><code>zeros / ones</code></td><td><code>torch.zeros(2,3)</code></td></tr>
+        <tr><td>等差 / 等分</td><td><code>arange / linspace</code></td><td><code>torch.linspace(0,1,5)</code></td></tr>
+        <tr><td>随机</td><td><code>rand / randn / randint</code></td><td><code>torch.randn(2,3)</code></td></tr>
+        <tr><td>改形状</td><td><code>reshape / view</code></td><td><code>x.reshape(-1, 4)</code></td></tr>
+        <tr><td>增减维度</td><td><code>unsqueeze / squeeze</code></td><td><code>x.unsqueeze(0)</code></td></tr>
+        <tr><td>交换维度</td><td><code>transpose / permute</code></td><td><code>x.permute(0,2,1)</code></td></tr>
+        <tr><td>拼接</td><td><code>cat / stack</code></td><td><code>torch.stack([a,b],0)</code></td></tr>
+        <tr><td>矩阵乘法</td><td><code>@ / matmul</code></td><td><code>a @ b</code></td></tr>
+        <tr><td>取标量值</td><td><code>item()</code></td><td><code>loss.item()</code></td></tr>
+        <tr><td>转 NumPy</td><td><code>numpy()</code></td><td><code>t.detach().numpy()</code></td></tr>
+        <tr><td>求梯度</td><td><code>backward()</code></td><td><code>requires_grad=True</code></td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="activation">3. 激活函数</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>函数</th><th> PyTorch</th><th>用在哪里</th><th>提醒</th></tr></thead>
+      <tbody>
+        <tr><td>ReLU</td><td><code>nn.ReLU()</code></td><td>隐藏层默认</td><td>配 Kaiming 初始化</td></tr>
+        <tr><td>Leaky ReLU</td><td><code>nn.LeakyReLU(0.01)</code></td><td>担心死亡 ReLU</td><td>负区间保留小梯度</td></tr>
+        <tr><td>Sigmoid</td><td><code>nn.Sigmoid()</code></td><td>二分类输出</td><td>配 <code>BCELoss</code></td></tr>
+        <tr><td>Tanh</td><td><code>nn.Tanh()</code></td><td>隐藏层 / RNN</td><td>配 Xavier 初始化</td></tr>
+        <tr><td>Softmax</td><td><code>nn.Softmax(dim=1)</code></td><td>多分类输出</td><td>用 CrossEntropyLoss 时不要手动加</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="loss">4. 损失函数</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>任务</th><th>损失</th><th>API</th><th>输入要求</th></tr></thead>
+      <tbody>
+        <tr><td>多分类</td><td>交叉熵</td><td><code>nn.CrossEntropyLoss()</code></td><td>原始 logits + 类别索引</td></tr>
+        <tr><td>二分类</td><td>BCE</td><td><code>nn.BCEWithLogitsLoss()</code></td><td>原始 logits + 0/1 标签</td></tr>
+        <tr><td>回归</td><td>MSE</td><td><code>nn.MSELoss()</code></td><td>同形状数值</td></tr>
+        <tr><td>回归</td><td>MAE</td><td><code>nn.L1Loss()</code></td><td>对异常值鲁棒</td></tr>
+        <tr><td>回归</td><td>Smooth L1</td><td><code>nn.SmoothL1Loss()</code></td><td>结合 L1/L2 优点</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="optimizer">5. 优化器与学习率</h2>
+    <div class="code-block"><div class="code-head"><span class="lang">PYTHON</span><span class="file">优化器与调度器</span></div><pre><code>import torch.optim as optim
+
+optimizer = optim.Adam(model.parameters(), lr=1e-3, weight_decay=1e-4)
+scheduler = optim.lr_scheduler.StepLR(optimizer, step_size=10, gamma=0.5)
+
+for epoch in range(50):
+    train_one_epoch()
+    scheduler.step()      # 放在 epoch 结束后</code></pre></div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>优化器</th><th>一句话</th><th>默认学习率</th></tr></thead>
+      <tbody>
+        <tr><td>SGD</td><td>基础，常配 momentum=0.9</td><td>0.01 ~ 0.1</td></tr>
+        <tr><td>Momentum</td><td>带惯性，冲出平缓区</td><td>0.01</td></tr>
+        <tr><td>RMSProp</td><td>自适应梯度尺度</td><td>0.001</td></tr>
+        <tr><td>Adam</td><td>动量 + 自适应，默认首选</td><td>0.001</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="cnn">6. CNN 形状推导</h2>
+    <div class="formula">L_out = ⌊(L_in + 2p − k) / s⌋ + 1</div>
+    <div class="grid-2">
+      <div class="mini-card"><h4>Conv2d</h4><p>输入 (N, Cᵢₙ, H, W) → 输出 (N, Cₒᵤₜ, Hₒᵤₜ, Wₒᵤₜ)；参数量 = Cᵢₙ×k×k×Cₒᵤₜ + Cₒᵤₜ。</p></div>
+      <div class="mini-card"><h4>MaxPool2d</h4><p>通道数不变；k=2、s=2 时空间尺寸减半。</p></div>
+      <div class="mini-card"><h4>Flatten</h4><p>把 (N, C, H, W) 展平为 (N, C×H×W)，再接 Linear。</p></div>
+      <div class="mini-card"><h4>常用组合</h4><p>Conv2d(3,32,3,padding=1) → ReLU → MaxPool2d(2)，32×32 → 16×16。</p></div>
+    </div>
+
+    <h2 id="rnn">7. RNN 形状速查</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>对象</th><th>形状</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>输入 x</td><td><code>(batch, seq_len, input_size)</code></td><td>需设置 <code>batch_first=True</code></td></tr>
+        <tr><td>输出 output</td><td><code>(batch, seq_len, hidden_size)</code></td><td>每个时间步的隐藏输出</td></tr>
+        <tr><td>隐藏状态 hidden</td><td><code>(num_layers, batch, hidden_size)</code></td><td>最后一步的隐藏状态</td></tr>
+        <tr><td>Embedding</td><td><code>(batch, seq_len) → (batch, seq_len, embed_dim)</code></td><td>索引变词向量</td></tr>
+        <tr><td>Linear 输出</td><td><code>(batch, seq_len, vocab_size)</code></td><td>接 CrossEntropyLoss</td></tr>
+      </tbody>
+    </table></div>
+    <div class="formula">hₜ = tanh(Wᵢₕ xₜ + Wₕₕ hₜ₋₁ + b)</div>
+
+    <h2 id="debug">8. 常见报错排查</h2>
+    <div class="grid-2">
+      <div class="mini-card"><h4>shape mismatch</h4><p>打印每层输出形状；检查 Linear 的 in_features 与 Flatten 后的维度是否一致。</p></div>
+      <div class="mini-card"><h4>loss 不下降</h4><p>检查学习率、是否忘了 zero_grad、标签与输出是否对齐、损失是否选错。</p></div>
+      <div class="mini-card"><h4>loss = nan</h4><p>学习率过大、数据未归一化、梯度爆炸；试梯度裁剪或降低学习率。</p></div>
+      <div class="mini-card"><h4>one-hot 与 CrossEntropy</h4><p>标签应是类别索引 (N,)，不是 one-hot 矩阵。</p></div>
+      <div class="mini-card"><h4>评估时结果不稳定</h4><p>忘了 <code>model.eval()</code>，Dropout / BatchNorm 仍在训练模式。</p></div>
+      <div class="mini-card"><h4>梯度 None</h4><p>确认 <code>requires_grad=True</code>、张量没有被 <code>detach()</code> 或转成 NumPy。</p></div>
+    </div>
+
+    <div class="takeaway"><h3>最后一页的建议</h3><ul><li>先跑通，再调参；每次只改一个变量。</li><li>任何「看不懂」的张量，先 <code>print(x.shape)</code>。</li><li>报错信息最后一行往往就是答案，别只看红字数量。</li></ul></div>
+
+    <div class="article-nav">
+      <a href="chapters/05-rnn.html"><span>上一页</span>← 第 05 章 · 循环神经网络</a>
+      <a href="code.html"><span>下一页</span>配套代码索引 →</a>
+    </div>
+  </main>
+</div>
+
+<div class="search-modal" id="search-modal" role="dialog" aria-label="站内搜索"><div class="search-box"><div class="search-input-wrap"><span>🔍</span><input id="search-input" type="search" placeholder="搜索章节、概念、API…" autocomplete="off"><button class="icon-btn" id="search-close" aria-label="关闭">✕</button></div><div class="search-results" id="search-results"></div></div></div>
+<footer class="site-footer"><div class="footer-inner"><span>神经网络与深度学习 · 交互式教程</span><a href="index.html">返回首页</a></div></footer>
+<script src="assets/js/site.js"></script>
+<script src="assets/js/cursor-fx.js"></script>
+<script src="assets/js/demos.js"></script>
+</body>
+</html>

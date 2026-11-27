@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 05 章 · 循环神经网络 | 神经网络与深度学习教程</title>
+<meta name="description" content="序列建模、词嵌入层、RNN 隐状态递推原理、PyTorch RNN API 与歌词生成实战。">
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<div class="progress-bar" id="progress-bar"></div>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="../index.html"><span class="brand-mark">神</span><span class="brand-text">神经网络与深度学习<small>INTERACTIVE TUTORIAL</small></span></a>
+    <nav class="top-nav"><a href="../index.html">首页</a><a href="01-intro.html">课程</a><a href="../cheatsheet.html">速查</a><a href="../code.html">代码索引</a></nav>
+    <div class="header-actions">
+      <button class="search-trigger" aria-label="搜索"><span>搜索章节、概念、API…</span><kbd>Ctrl K</kbd></button>
+      <button class="icon-btn" id="theme-toggle" aria-label="切换主题">☾</button>
+      <button class="icon-btn menu-btn" id="menu-btn" aria-label="目录">☰</button>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div id="chapter-nav"></div>
+    <div class="side-divider"></div>
+    <div id="toc-wrap">
+      <p class="side-title">本章目录</p>
+      <ul class="toc-list">
+        <li><a href="#rnn">序列数据与 RNN</a></li>
+        <li><a href="#embedding">词嵌入层</a></li>
+        <li><a href="#rnn-layer">RNN 原理与 API</a></li>
+        <li><a href="#rnn-demo">交互：时间步展开</a></li>
+        <li><a href="#lyrics">歌词生成实战</a></li>
+        <li><a href="#summary">本章小结</a></li>
+      </ul>
+    </div>
+    <div class="side-card"><strong>对应代码</strong><br>day07/02 ～ day07/04：词嵌入、RNN 层与歌词生成器。</div>
+  </aside>
+
+  <main class="content">
+    <div class="article-head">
+      <span class="kicker">CHAPTER 05 · 序列</span>
+      <h1>循环神经网络</h1>
+      <p class="lead">图像有空间结构，文本有时间序列。RNN 通过「隐藏状态」把过去的信息带到当下，让模型第一次拥有了记忆。</p>
+      <div class="article-meta"><span class="pill primary">约 55 分钟</span><span class="pill">含 1 个交互实验</span><span class="pill">文本生成实战</span></div>
+    </div>
+
+    <h2 id="rnn">1. 序列数据与 RNN</h2>
+    <p>自然语言处理（NLP）研究如何让计算机理解人类语言。文本不像图像那样天然是数值矩阵：一句话里的词有先后顺序，后面的词往往依赖前面的词。这类数据称为<strong>序列数据</strong>。</p>
+    <p>传统前馈网络假设输入之间相互独立，无法利用上下文。<strong>循环神经网络（RNN）</strong>带有「循环」结构：每个时间步接收当前输入和上一步的隐藏状态，并更新隐藏状态，从而在处理序列时保留历史信息。</p>
+    <div class="grid-2">
+      <div class="mini-card"><h4>适合的任务</h4><p>语言模型、机器翻译、文本生成、情感分析、语音识别、时序预测。</p></div>
+      <div class="mini-card"><h4>局限性</h4><p>原始 RNN 难以记住长距离依赖，存在梯度消失/爆炸；LSTM、GRU 和 Transformer 对此做了改进。</p></div>
+    </div>
+
+    <h2 id="embedding">2. 词嵌入层 Embedding</h2>
+    <p>计算机不能直接吃汉字，必须先把词变成向量。流程是：分词 → 构建词表（每个词分配唯一索引）→ 用 Embedding 层把索引映射为低维稠密向量。</p>
+    <div class="figure">
+      <svg viewBox="0 0 620 150" role="img" aria-label="词索引到词向量的映射过程">
+        <g fill="var(--surface)" stroke="var(--border)">
+          <rect x="20" y="45" width="120" height="60" rx="10"/>
+          <rect x="250" y="35" width="120" height="80" rx="10" stroke="var(--primary)"/>
+          <rect x="480" y="45" width="120" height="60" rx="10" stroke="var(--accent)"/>
+        </g>
+        <text x="80" y="82" text-anchor="middle" font-size="14" fill="var(--text)">词 / 索引</text>
+        <text x="310" y="72" text-anchor="middle" font-size="13" fill="var(--primary)">Embedding</text>
+        <text x="310" y="92" text-anchor="middle" font-size="11" fill="var(--muted)">词表大小 × 向量维度</text>
+        <text x="540" y="82" text-anchor="middle" font-size="14" fill="var(--accent)">词向量</text>
+        <path d="M145 75 L240 75" stroke="var(--primary)" stroke-width="2" marker-end="url(#earrow)"/>
+        <path d="M375 75 L470 75" stroke="var(--accent)" stroke-width="2" marker-end="url(#earrow)"/>
+        <defs><marker id="earrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="var(--primary)"/></marker></defs>
+      </svg>
+      <figcaption>词嵌入把离散索引变成可训练的稠密向量，能捕捉语义相似性</figcaption>
+    </div>
+    <div class="code-block"><div class="code-head"><span class="lang">PYTHON</span><span class="file">day07/02_词嵌入层演示.py</span></div><pre><code>import torch
+import torch.nn as nn
+
+# 词表大小 1000，每个词表示为 8 维向量
+embedding = nn.Embedding(num_embeddings=1000, embedding_dim=8)
+
+# 一句话被转成索引序列，形状 (batch, seq_len)
+indices = torch.tensor([[1, 5, 9, 2], [3, 7, 0, 0]])
+vectors = embedding(indices)
+print(vectors.shape)      # (2, 4, 8)
+print(embedding.weight.shape)  # (1000, 8)，可学习的词向量矩阵</code></pre></div>
+    <p>词嵌入的作用：<strong>输入表示</strong>（把词变成网络能算的向量）、<strong>降低维度</strong>（比 one-hot 高效得多）、<strong>捕捉语义相似性</strong>（语义相近的词向量距离更近）。初始向量可随机生成，也可加载 Word2Vec、GloVe 等预训练结果。</p>
+
+    <h2 id="rnn-layer">3. RNN 原理与 PyTorch API</h2>
+    <p>第 t 个时间步的计算为：</p>
+    <div class="formula">hₜ = tanh(Wᵢₕ xₜ + Wₕₕ hₜ₋₁ + bᵢₕ + bₕₕ)　　yₜ = softmax(Wₕᵧ hₜ + bₕᵧ)</div>
+    <p>其中 <code>xₜ</code> 是当前输入，<code>hₜ₋₁</code> 是上一时刻的隐藏状态，<code>hₜ</code> 既作为本步输出的基础，也传给下一步。第一步的 <code>h₀</code> 通常初始化为全零。</p>
+    <div class="code-block"><div class="code-head"><span class="lang">PYTHON</span><span class="file">day07/03_RNN层简介.py</span></div><pre><code>import torch
+import torch.nn as nn
+
+rnn = nn.RNN(input_size=8, hidden_size=16, batch_first=True)
+# x: (batch, seq_len, input_size)
+x = torch.randn(2, 5, 8)
+output, hidden = rnn(x)          # 不传 h0 时默认全零
+print(output.shape)              # (2, 5, 16)：每个时间步的输出
+print(hidden.shape)              # (1, 2, 16)：最后一步的隐藏状态
+
+h0 = torch.zeros(1, 2, 16)       # (num_layers, batch, hidden_size)
+output2, hidden2 = rnn(x, h0)</code></pre></div>
+    <div class="callout warn"><div class="callout-title">batch_first 很关键</div><p>默认 RNN 期望输入形状是 <code>(seq_len, batch, input_size)</code>。设置 <code>batch_first=True</code> 后才是更直观的 <code>(batch, seq_len, input_size)</code>。</p></div>
+
+    <div class="demo" id="rnn-demo">
+      <div class="demo-head"><span class="live">LIVE</span><h3>交互实验 ④：RNN 时间步展开</h3></div>
+      <div class="demo-body">
+        <p>把「我爱深度学习」按时间步依次送入 RNN。点击某个时间步或播放，观察隐藏状态如何把前面的信息一路传递下去。这里用固定小权重做演示，帮助建立直觉。</p>
+        <svg id="rnn-svg" class="rnn-svg" role="img" aria-label="RNN 按时间步展开示意" style="width:100%"></svg>
+        <div class="rnn-steps" id="rnn-steps"></div>
+        <div class="demo-output">
+          <div>当前输入字符：<b id="rnn-current">我</b></div>
+          <div class="formula-line" id="rnn-formula" style="margin:8px 0;color:var(--text)"></div>
+          <div class="rnn-state" id="rnn-state"></div>
+        </div>
+        <div class="demo-actions"><button class="btn btn-primary" id="rnn-play">播放序列</button></div>
+        <p class="demo-caption">注意 h₀ 来自上一步：这就是 RNN 的「记忆」。</p>
+      </div>
+    </div>
+
+    <h2 id="lyrics">4. 实战：歌词生成器</h2>
+    <p>文本生成的本质是「给定前面的词，预测下一个词」。以周杰伦歌词语料为例，完整流程如下：</p>
+    <ol class="steps">
+      <li><b>构建词表</b>：读取语料、分词（这里按字切分），建立 词 ↔ 索引 双向映射。</li>
+      <li><b>构建数据集</b>：用长度为 seq_len 的窗口切出输入序列与对应的下一个字作为标签。</li>
+      <li><b>定义模型</b>：Embedding → RNN → Linear，输出词表大小的概率分布。</li>
+      <li><b>训练</b>：CrossEntropyLoss + Adam，按 batch 循环训练。</li>
+      <li><b>生成</b>：给定一个起始字，预测下一个字，再把它接回输入，反复迭代生成文本。</li>
+    </ol>
+    <div class="code-block"><div class="code-head"><span class="lang">PYTHON</span><span class="file">day07/04_RNN案例_AI歌词生成器.py（节选）</span></div><pre><code>import torch
+import torch.nn as nn
+
+class TextGenerator(nn.Module):
+    def __init__(self, vocab_size, embedding_dim=64, hidden_size=128):
+        super().__init__()
+        self.embed = nn.Embedding(vocab_size, embedding_dim)
+        self.rnn = nn.RNN(embedding_dim, hidden_size, batch_first=True)
+        self.fc = nn.Linear(hidden_size, vocab_size)
+
+    def forward(self, x, hidden=None):
+        x = self.embed(x)                # (batch, seq_len, embedding_dim)
+        out, hidden = self.rnn(x, hidden)
+        return self.fc(out), hidden      # (batch, seq_len, vocab_size)
+
+model = TextGenerator(vocab_size=len(word_to_index))
+criterion = nn.CrossEntropyLoss()
+optimizer = torch.optim.Adam(model.parameters(), lr=1e-3)
+
+# 生成：取最后一个时间步概率最大的字，不断接回输入
+def generate(start_word, length=50):
+    model.eval()
+    idx = torch.tensor([[word_to_index[start_word]]])
+    hidden = None
+    result = [start_word]
+    with torch.no_grad():
+        for _ in range(length):
+            out, hidden = model(idx, hidden)
+            prob = out[0, -1]
+            next_idx = prob.argmax().item()
+            result.append(index_to_word[next_idx])
+            idx = torch.tensor([[next_idx]])
+    return ''.join(result)</code></pre></div>
+    <div class="callout tip"><div class="callout-title">想生成得更像样？</div><p>增加语料规模与训练轮次、使用 LSTM/GRU 缓解长依赖问题、调小学习率、用温度采样代替 argmax 增加多样性。</p></div>
+
+    <h2 id="summary">5. 本章小结</h2>
+    <div class="takeaway"><h3>带走这几条</h3><ul>
+      <li>RNN 用隐藏状态携带历史信息，适合文本、语音等序列数据。</li>
+      <li>词嵌入把离散词索引变成可训练的稠密向量，比 one-hot 更高效。</li>
+      <li>核心递推式：hₜ = tanh(Wᵢₕ xₜ + Wₕₕ hₜ₋₁ + b)，注意 batch_first 与张量形状。</li>
+      <li>文本生成 = Embedding + RNN + Linear，再用自回归方式逐字生成。</li>
+    </ul></div>
+    <details class="quiz"><summary>自测：RNN 的隐藏状态 hₜ 为什么能起到「记忆」作用？</summary><p>因为 hₜ 的计算同时依赖当前输入 xₜ 和上一时刻的 hₜ₋₁，信息可以沿时间步不断传递。</p></details>
+
+    <div class="takeaway"><h3>🎯 动手任务</h3><ul><li>用「时间步展开」演示逐步点击，用自己的话复述 hₜ 为什么依赖 hₜ₋₁。</li><li>把歌词生成器的起始字从「我」换成「风」，生成 100 字，比较开头风格差异。</li><li>提示：把 <code>nn.RNN</code> 换成 <code>nn.LSTM</code>，输出从 <code>(output, hidden)</code> 变为 <code>(output, (h, c))</code>，改通后观察长文本是否更连贯。</li></ul></div>
+
+  <div class="article-nav">
+      <a href="04-cnn.html"><span>上一页</span>← 第 04 章 · 卷积神经网络</a>
+      <a href="../code.html"><span>下一页</span>配套代码索引 →</a>
+    </div>
+  </main>
+</div>
+
+<div class="search-modal" id="search-modal" role="dialog" aria-label="站内搜索"><div class="search-box"><div class="search-input-wrap"><span>🔍</span><input id="search-input" type="search" placeholder="搜索章节、概念、API…" autocomplete="off"><button class="icon-btn" id="search-close" aria-label="关闭">✕</button></div><div class="search-results" id="search-results"></div></div></div>
+<footer class="site-footer"><div class="footer-inner"><span>神经网络与深度学习 · 交互式教程</span><a href="../index.html">返回首页</a></div></footer>
+<script src="../assets/js/site.js"></script>
+<script src="../assets/js/cursor-fx.js"></script>
+<script src="../assets/js/demos.js"></script>
+</body>
+</html>

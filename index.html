@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>神经网络与深度学习 · 交互式教程</title>
+<meta name="description" content="一份从零开始的神经网络与深度学习中文教程：深度学习简介、PyTorch 基础、神经网络基础、卷积神经网络、循环神经网络，配有可交互演示与 42 个可运行示例。">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<div class="progress-bar" id="progress-bar"></div>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="index.html"><span class="brand-mark">神</span><span class="brand-text">神经网络与深度学习<small>INTERACTIVE TUTORIAL</small></span></a>
+    <nav class="top-nav">
+      <a href="index.html">首页</a>
+      <a href="chapters/01-intro.html">课程</a>
+      <a href="cheatsheet.html">速查</a>
+      <a href="code.html">代码索引</a>
+    </nav>
+    <div class="header-actions">
+      <button class="search-trigger" aria-label="搜索"><span>搜索章节、概念、API…</span><kbd>Ctrl K</kbd></button>
+      <button class="icon-btn" id="theme-toggle" aria-label="切换主题" title="切换明暗主题">☾</button>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="hero-grid">
+    <div>
+      <span class="kicker">从零开始的深度学习之旅</span>
+      <h1>看懂神经网络，<br><span class="grad">亲手训练第一个模型</span></h1>
+      <p>一份面向中文学习者的交互式教程。沿着「概念 → 工具 → 原理 → 实战」的路径，把抽象的反传播、卷积、循环网络变成可调、可看、可运行的代码。</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="chapters/01-intro.html">开始学习 →</a>
+        <a class="btn btn-ghost" href="code.html">浏览配套代码</a>
+      </div>
+      <div class="hero-stats">
+        <div><b>5</b><span>核心章节</span></div>
+        <div><b>42</b><span>Python 示例</span></div>
+        <div><b>6</b><span>交互实验</span></div>
+        <div><b>100%</b><span>免费开源</span></div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="network-card">
+        <div class="network-stage">
+        <div class="legacy-network" id="legacy-network">
+        <svg viewBox="0 0 460 320" role="img" aria-label="多层神经网络示意图">
+          <defs>
+            <linearGradient id="edgeGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="var(--primary)" stop-opacity=".18"/>
+              <stop offset="100%" stop-color="var(--accent)" stop-opacity=".55"/>
+            </linearGradient>
+          </defs>
+          <g stroke="url(#edgeGrad)" stroke-width="1.6">
+            <path d="M70 70 L180 55 M70 70 L180 120 M70 70 L180 185 M70 70 L180 250"/>
+            <path d="M70 140 L180 55 M70 140 L180 120 M70 140 L180 185 M70 140 L180 250"/>
+            <path d="M70 210 L180 55 M70 210 L180 120 M70 210 L180 185 M70 210 L180 250"/>
+            <path d="M70 280 L180 55 M70 280 L180 120 M70 280 L180 185 M70 280 L180 250"/>
+            <path d="M180 55 L300 90 M180 55 L300 210 M180 120 L300 90 M180 120 L300 210 M180 185 L300 90 M180 185 L300 210 M180 250 L300 90 M180 250 L300 210"/>
+            <path d="M300 90 L410 130 M300 90 L410 210 M300 210 L410 130 M300 210 L410 210"/>
+          </g>
+          <g fill="var(--surface)" stroke="var(--primary)" stroke-width="2.5">
+            <circle cx="70" cy="70" r="16"/><circle cx="70" cy="140" r="16"/><circle cx="70" cy="210" r="16"/><circle cx="70" cy="280" r="16"/>
+            <circle cx="180" cy="55" r="15"/><circle cx="180" cy="120" r="15"/><circle cx="180" cy="185" r="15"/><circle cx="180" cy="250" r="15"/>
+            <circle cx="300" cy="90" r="15"/><circle cx="300" cy="210" r="15"/>
+          </g>
+          <g fill="var(--accent)" stroke="var(--surface)" stroke-width="2">
+            <circle cx="410" cy="130" r="18"/><circle cx="410" cy="210" r="18"/>
+          </g>
+          <g font-size="12" fill="var(--muted)" text-anchor="middle">
+            <text x="70" y="313">输入层</text><text x="180" y="20">隐藏层 1</text><text x="300" y="20">隐藏层 2</text><text x="410" y="250">输出层</text>
+          </g>
+        </svg>
+        </div>
+        <div class="network-3d" id="network-3d"></div>
+        <div class="network-controls" aria-label="动画控制">
+          <button type="button" data-speed="0.5">0.5×</button>
+          <button type="button" data-speed="1" class="active">1×</button>
+          <button type="button" data-speed="2">2×</button>
+          <button type="button" id="net-pause">Ⅱ 暂停</button>
+        </div>
+        </div>
+        <div class="caption">加权求和 + 非线性激活 → 逐层提取特征<span id="network-mode"></span></div>
+      </div>
+      <div class="float-badge one"><span class="dot"></span> 梯度下降可视化</div>
+      <div class="float-badge two"><span class="dot" style="background:var(--primary)"></span> 可调卷积核实验</div>
+    </div>
+  </div>
+</section>
+
+<div class="home-section">
+  <div class="section-head">
+    <div><span class="kicker">学习路线</span><h2>从入门到实战的完整路径</h2><p>按顺序阅读约需 6～8 小时；每章和速查手册都可以单独查阅。</p></div>
+  </div>
+  <div class="chapter-grid" id="home-chapters">
+    <a class="chapter-card" href="chapters/01-intro.html"><span class="chapter-no">01</span><div class="icon">✦</div><h3>深度学习简介</h3><p>从人工智能到深度学习，搞清「特征学习」到底是什么，认识主流模型与应用场景。</p><span class="more">开始阅读 →</span></a>
+    <a class="chapter-card" href="chapters/02-pytorch.html"><span class="chapter-no">02</span><div class="icon">◧</div><h3>PyTorch 基本使用</h3><p>张量的创建与运算、索引变形、autograd 自动微分，用线性回归串起训练闭环。</p><span class="more">开始阅读 →</span></a>
+    <a class="chapter-card" href="chapters/03-neural-network.html"><span class="chapter-no">03</span><div class="icon">◎</div><h3>神经网络基础</h3><p>神经元与前传、激活函数、损失函数、反向传播、优化器、学习率与正则化。</p><span class="more">开始阅读 →</span></a>
+    <a class="chapter-card" href="chapters/04-cnn.html"><span class="chapter-no">04</span><div class="icon">▦</div><h3>卷积神经网络</h3><p>像素与通道、卷积计算、Padding/Stride、池化，以及 CIFAR-10 分类完整流程。</p><span class="more">开始阅读 →</span></a>
+    <a class="chapter-card" href="chapters/05-rnn.html"><span class="chapter-no">05</span><div class="icon">↻</div><h3>循环神经网络</h3><p>序列建模思想、词嵌入层、RNN 隐状态递推，最终做一个歌词生成器。</p><span class="more">开始阅读 →</span></a>
+    <a class="chapter-card" href="code.html"><span class="chapter-no">06</span><div class="icon">⌘</div><h3>配套代码索引</h3><p>按 day01～day07 整理的 42 个可运行 Python 示例，边学边改，才是真掌握。</p><span class="more">查看代码 →</span></a>
+    <a class="chapter-card" href="cheatsheet.html"><span class="chapter-no">07</span><div class="icon">⚡</div><h3>核心概念速查手册</h3><p>训练循环、API 对照、形状推导、报错排查压缩成一页，写代码卡住时随手一查。</p><span class="more">打开速查 →</span></a>
+  </div>
+</div>
+
+<div class="home-section">
+  <div class="section-head"><div><span class="kicker">为什么这样学</span><h2>把抽象概念变成可操作实验</h2></div></div>
+  <div class="feature-grid">
+    <div class="feature"><div class="feature-icon">🎛️</div><h3>参数可调</h3><p>拖动权重、偏置、学习率，即时看到输出与损失曲线如何变化。</p></div>
+    <div class="feature"><div class="feature-icon">🧮</div><h3>公式与代码对照</h3><p>每个核心公式都配上 PyTorch API 与可运行片段，不再死记硬背。</p></div>
+    <div class="feature"><div class="feature-icon">🧩</div><h3>结构化的知识地图</h3><p>五个章节沿一条主线推进，侧边目录与站内搜索随时定位知识点。</p></div>
+    <div class="feature"><div class="feature-icon">📦</div><h3>离线也能学</h3><p>纯静态页面，无外部依赖；克隆仓库后本地打开即可完整浏览。</p></div>
+  </div>
+</div>
+
+<div class="home-section">
+  <div class="section-head">
+    <div><span class="kicker">学习进度</span><h2>学完一章，就勾掉一格</h2><p>进度自动保存在当前浏览器，刷新页面也不会丢。</p></div>
+    <span class="pill primary" id="tracker-count">0 / 5 已完成</span>
+  </div>
+  <div class="card"><div id="progress-tracker"></div></div>
+</div>
+
+<div class="home-section">
+  <div class="section-head"><div><span class="kicker">常见问题</span><h2>开始前你可能想问</h2></div></div>
+  <div class="grid-2">
+    <details class="quiz"><summary>需要很强的数学基础吗？</summary><p>不需要。教程从直觉和代码入手，线性代数与微积分只在必要处点到为止；想深入时再回到公式也不迟。</p></details>
+    <details class="quiz"><summary>没有 GPU 能学吗？</summary><p>完全可以。前五章示例在 CPU 上就能跑；只有 CIFAR-10 分类会慢一些，可以减少训练轮次先跑通流程。</p></details>
+    <details class="quiz"><summary>学完能做出什么？</summary><p>你能独立搭建全连接网络、CNN 与 RNN，完成分类、回归和文本生成任务，并看懂主流框架的训练代码。</p></details>
+    <details class="quiz"><summary>代码报错怎么办？</summary><p>先打印中间张量的 shape，再对照「核心概念速查手册」的报错排查一节；多数问题都是形状或标签格式不对。</p></details>
+    <details class="quiz"><summary>可以离线看吗？</summary><p>可以。Three.js 和所有脚本都已放在本地，克隆或下载整个目录后直接打开 index.html 就能完整浏览。</p></details>
+    <details class="quiz"><summary>能用于教学或二次修改吗？</summary><p>可以。教程内容可自由用于学习与教学，代码按 MIT 许可使用；修改时记得保留 LICENSE 文件。</p></details>
+  </div>
+</div>
+
+<div class="home-section">
+  <div class="section-head"><div><span class="kicker">典型训练闭环</span><h2>所有深度学习任务，都逃不开这五步</h2></div></div>
+  <div class="path">
+    <div class="path-step"><span class="step-no">STEP 01</span><h4>准备数据</h4><p>加载、切分、归一化，用 Dataset / DataLoader 组织批次。</p></div>
+    <div class="path-step"><span class="step-no">STEP 02</span><h4>搭建模型</h4><p>继承 nn.Module，用 Linear / Conv2d / RNN 堆叠网络层。</p></div>
+    <div class="path-step"><span class="step-no">STEP 03</span><h4>定义损失</h4><p>分类用交叉熵，回归用 MSE / L1，让误差可度量。</p></div>
+    <div class="path-step"><span class="step-no">STEP 04</span><h4>反向传播</h4><p>优化器零梯度 → loss.backward() → optimizer.step()。</p></div>
+    <div class="path-step"><span class="step-no">STEP 05</span><h4>评估与调优</h4><p>看准确率与损失曲线，调整学习率、容量和正则化策略。</p></div>
+  </div>
+</div>
+
+<div class="home-section" id="about">
+  <div class="card" style="margin-bottom:0">
+    <h3>关于本教程</h3>
+    <p>内容依据「神经网络与深度学习」课程的课件与配套代码整理而成，以通俗中文重新组织，并补充了可交互演示、对照表和常见问题。项目采用静态 HTML/CSS/JavaScript 构建，可免费部署到 GitHub Pages。</p>
+    <p style="margin-bottom:0">推荐学习顺序：01 → 02 → 03 → 04 → 05，边读边打开对应编号的示例代码运行一遍。</p>
+  </div>
+</div>
+<div class="home-footer-space"></div>
+</main>
+
+<div class="search-modal" id="search-modal" role="dialog" aria-label="站内搜索">
+  <div class="search-box">
+    <div class="search-input-wrap"><span>🔍</span><input id="search-input" type="search" placeholder="搜索章节、概念、API…" autocomplete="off"><button class="icon-btn" id="search-close" aria-label="关闭">✕</button></div>
+    <div class="search-results" id="search-results"></div>
+  </div>
+</div>
+
+<footer class="site-footer"><div class="footer-inner"><span>神经网络与深度学习 · 交互式教程</span><span>开源学习资料 · 可自由用于学习与教学</span></div></footer>
+<script src="assets/js/vendor/three.min.js"></script>
+<script src="assets/js/site.js"></script>
+<script src="assets/js/cursor-fx.js"></script>
+<script src="assets/js/demos.js"></script>
+<script src="assets/js/network3d.js"></script>
+</body>
+</html>

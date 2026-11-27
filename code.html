@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>配套代码索引 | 神经网络与深度学习教程</title>
+<meta name="description" content="按 day01 到 day07 整理的 42 个 PyTorch 示例代码，覆盖张量、自动微分、神经网络、CNN 与 RNN。">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<div class="progress-bar" id="progress-bar"></div>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="index.html"><span class="brand-mark">神</span><span class="brand-text">神经网络与深度学习<small>INTERACTIVE TUTORIAL</small></span></a>
+    <nav class="top-nav"><a href="index.html">首页</a><a href="chapters/01-intro.html">课程</a><a href="cheatsheet.html">速查</a><a href="code.html">代码索引</a></nav>
+    <div class="header-actions">
+      <button class="search-trigger" aria-label="搜索"><span>搜索章节、概念、API…</span><kbd>Ctrl K</kbd></button>
+      <button class="icon-btn" id="theme-toggle" aria-label="切换主题">☾</button>
+    </div>
+  </div>
+</header>
+<main class="content" style="max-width:1100px;margin:0 auto;padding:38px 24px 90px">
+  <div class="article-head">
+    <span class="kicker">CHAPTER 06 · 实战</span>
+    <h1>配套代码索引</h1>
+    <p class="lead">42 个可运行的 Python 示例，与课程章节一一对应。点击文件名可在浏览器中查看源码，也可以克隆仓库后在本地直接运行。</p>
+    <div class="article-meta"><span class="pill primary">42 个示例</span><span class="pill">PyTorch</span><span class="pill">建议按顺序练习</span></div>
+  </div>
+  <div class="callout tip"><div class="callout-title">本地运行</div><p>先安装依赖：<code>pip install torch torchvision matplotlib numpy pandas</code>；再进入对应 day 目录执行 <code>python 文件名.py</code>。部分案例需要下载数据集（CIFAR-10）或自带图片数据。</p></div>
+  <div class="table-wrap"><table><thead><tr><th>代码目录</th><th>对应章节</th><th>建议学习顺序</th></tr></thead><tbody>
+    <tr><td>day01 – day03</td><td><a href="chapters/02-pytorch.html">第 02 章 PyTorch 基本使用</a></td><td>先跑通张量与 autograd，再跑线性回归</td></tr>
+    <tr><td>day03 – day05</td><td><a href="chapters/03-neural-network.html">第 03 章 神经网络基础</a></td><td>激活函数 → 损失 → 优化 → 正则化 → 价格分类</td></tr>
+    <tr><td>day06 – day07</td><td><a href="chapters/04-cnn.html">第 04 章 卷积神经网络</a></td><td>卷积/池化 API → CIFAR-10 分类</td></tr>
+    <tr><td>day07</td><td><a href="chapters/05-rnn.html">第 05 章 循环神经网络</a></td><td>词嵌入 → RNN 层 → 歌词生成器</td></tr>
+  </tbody></table></div>
+  <h2>全部示例文件</h2>
+  <div class="code-index">
+      <div class="code-group"><h3>day01 · 4 个示例</h3><p style="margin:0;padding:0 16px 8px;font-size:12px;color:var(--muted)">张量的基本创建方式、线性/随机张量、指定值张量、指定类型</p><ul>
+          <li><a href="code/day01/01_张量的基本创建方式.py" target="_blank">01_张量的基本创建方式.py</a></li>
+          <li><a href="code/day01/02_创建线性和随机张量.py" target="_blank">02_创建线性和随机张量.py</a></li>
+          <li><a href="code/day01/03_创建全0_1_指定值张量.py" target="_blank">03_创建全0_1_指定值张量.py</a></li>
+          <li><a href="code/day01/04_创建指定类型的张量.py" target="_blank">04_创建指定类型的张量.py</a></li>
+      </ul></div>
+      <div class="code-group"><h3>day02 · 9 个示例</h3><p style="margin:0;padding:0 16px 8px;font-size:12px;color:var(--muted)">Tensor 与 NumPy 互转、基本运算、点乘与矩阵乘法、索引、形状、拼接、autograd</p><ul>
+          <li><a href="code/day02/01_张量和numpy之间相互转换.py" target="_blank">01_张量和numpy之间相互转换.py</a></li>
+          <li><a href="code/day02/02_张量的基本运算.py" target="_blank">02_张量的基本运算.py</a></li>
+          <li><a href="code/day02/03_张量的点乘和矩阵乘法.py" target="_blank">03_张量的点乘和矩阵乘法.py</a></li>
+          <li><a href="code/day02/04_张量的常用运算函数.py" target="_blank">04_张量的常用运算函数.py</a></li>
+          <li><a href="code/day02/05_张量的索引操作.py" target="_blank">05_张量的索引操作.py</a></li>
+          <li><a href="code/day02/06_张量的形状操作.py" target="_blank">06_张量的形状操作.py</a></li>
+          <li><a href="code/day02/07_张量的拼接.py" target="_blank">07_张量的拼接.py</a></li>
+          <li><a href="code/day02/08_自动微分模块入门案例.py" target="_blank">08_自动微分模块入门案例.py</a></li>
+          <li><a href="code/day02/09_自动微分模块案例.py" target="_blank">09_自动微分模块案例.py</a></li>
+      </ul></div>
+      <div class="code-group"><h3>day03 · 7 个示例</h3><p style="margin:0;padding:0 16px 8px;font-size:12px;color:var(--muted)">detach、自动微分实战、线性回归、四类激活函数图解</p><ul>
+          <li><a href="code/day03/01_自动微分_detach()函数介绍.py" target="_blank">01_自动微分_detach()函数介绍.py</a></li>
+          <li><a href="code/day03/02_自动微分真实应用场景.py" target="_blank">02_自动微分真实应用场景.py</a></li>
+          <li><a href="code/day03/03_PyTorch框架_模拟线性回归.py" target="_blank">03_PyTorch框架_模拟线性回归.py</a></li>
+          <li><a href="code/day03/04_激活函数_Sigmoid图解.py" target="_blank">04_激活函数_Sigmoid图解.py</a></li>
+          <li><a href="code/day03/05_激活函数_Tanh图解.py" target="_blank">05_激活函数_Tanh图解.py</a></li>
+          <li><a href="code/day03/06_激活函数_ReLU图解.py" target="_blank">06_激活函数_ReLU图解.py</a></li>
+          <li><a href="code/day03/07_激活函数_Softmax图解.py" target="_blank">07_激活函数_Softmax图解.py</a></li>
+      </ul></div>
+      <div class="code-group"><h3>day04 · 5 个示例</h3><p style="margin:0;padding:0 16px 8px;font-size:12px;color:var(--muted)">参数初始化、神经网络搭建、多分类/二分类/回归损失函数</p><ul>
+          <li><a href="code/day04/01_参数初始化介绍.py" target="_blank">01_参数初始化介绍.py</a></li>
+          <li><a href="code/day04/02_神经网络搭建.py" target="_blank">02_神经网络搭建.py</a></li>
+          <li><a href="code/day04/03_多分类任务交叉熵损失函数.py" target="_blank">03_多分类任务交叉熵损失函数.py</a></li>
+          <li><a href="code/day04/04_二分类任务损失函数.py" target="_blank">04_二分类任务损失函数.py</a></li>
+          <li><a href="code/day04/05_回归任务_损失函数介绍.py" target="_blank">05_回归任务_损失函数介绍.py</a></li>
+      </ul></div>
+      <div class="code-group"><h3>day05 · 7 个示例</h3><p style="margin:0;padding:0 16px 8px;font-size:12px;color:var(--muted)">指数加权平均、优化方法、学习率影响与衰减、Dropout、BatchNorm、价格分类</p><ul>
+          <li><a href="code/day05/01_演示指数移动加权平均.py" target="_blank">01_演示指数移动加权平均.py</a></li>
+          <li><a href="code/day05/02_梯度下降优化方法.py" target="_blank">02_梯度下降优化方法.py</a></li>
+          <li><a href="code/day05/03_演示学习率对梯度的影响_了解.py" target="_blank">03_演示学习率对梯度的影响_了解.py</a></li>
+          <li><a href="code/day05/04_演示学习率衰减策略.py" target="_blank">04_演示学习率衰减策略.py</a></li>
+          <li><a href="code/day05/05_dropout随机失活.py" target="_blank">05_dropout随机失活.py</a></li>
+          <li><a href="code/day05/06_批量归一化.py" target="_blank">06_批量归一化.py</a></li>
+          <li><a href="code/day05/07_ANN案例_手机价格分类案例.py" target="_blank">07_ANN案例_手机价格分类案例.py</a></li>
+      </ul></div>
+      <div class="code-group"><h3>day06 · 6 个示例</h3><p style="margin:0;padding:0 16px 8px;font-size:12px;color:var(--muted)">价格分类优化、图像绘制、卷积层/池化层 API、图像分类</p><ul>
+          <li><a href="code/day06/01_ANN案例_手机价格分类案例.py" target="_blank">01_ANN案例_手机价格分类案例.py</a></li>
+          <li><a href="code/day06/02_ANN案例_手机价格分类案例_优化版.py" target="_blank">02_ANN案例_手机价格分类案例_优化版.py</a></li>
+          <li><a href="code/day06/03_绘制图像.py" target="_blank">03_绘制图像.py</a></li>
+          <li><a href="code/day06/04_卷积层API介绍.py" target="_blank">04_卷积层API介绍.py</a></li>
+          <li><a href="code/day06/05_池化层API介绍.py" target="_blank">05_池化层API介绍.py</a></li>
+          <li><a href="code/day06/06_图像分类.py" target="_blank">06_图像分类.py</a></li>
+      </ul></div>
+      <div class="code-group"><h3>day07 · 4 个示例</h3><p style="margin:0;padding:0 16px 8px;font-size:12px;color:var(--muted)">CNN 图像分类案例、词嵌入层、RNN 层、歌词生成器</p><ul>
+          <li><a href="code/day07/01_CNN案例_图像分类.py" target="_blank">01_CNN案例_图像分类.py</a></li>
+          <li><a href="code/day07/02_词嵌入层演示.py" target="_blank">02_词嵌入层演示.py</a></li>
+          <li><a href="code/day07/03_RNN层简介.py" target="_blank">03_RNN层简介.py</a></li>
+          <li><a href="code/day07/04_RNN案例_AI歌词生成器.py" target="_blank">04_RNN案例_AI歌词生成器.py</a></li>
+      </ul></div>
+  </div>
+  <div class="takeaway"><h3>如何真正吃透这些代码</h3><ul><li>先不改动直接运行一遍，确认环境和输出符合预期。</li><li>改一个超参数（学习率、batch size、网络层数），观察结果如何变化。</li><li>尝试把示例改写成自己的小任务，比如换成自己的数据集或文本。</li></ul></div>
+  <div class="article-nav"><a href="chapters/05-rnn.html"><span>上一页</span>← 第 05 章 · 循环神经网络</a><a href="index.html"><span>下一页</span>返回首页 →</a></div>
+</main>
+<div class="search-modal" id="search-modal" role="dialog" aria-label="站内搜索"><div class="search-box"><div class="search-input-wrap"><span>🔍</span><input id="search-input" type="search" placeholder="搜索章节、概念、API…" autocomplete="off"><button class="icon-btn" id="search-close" aria-label="关闭">✕</button></div><div class="search-results" id="search-results"></div></div></div>
+<footer class="site-footer"><div class="footer-inner"><span>神经网络与深度学习 · 交互式教程</span><a href="index.html">返回首页</a></div></footer>
+<script src="assets/js/site.js"></script>
+<script src="assets/js/cursor-fx.js"></script>
+</body>
+</html>

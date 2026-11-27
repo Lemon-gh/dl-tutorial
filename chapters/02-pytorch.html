@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 02 章 · PyTorch 基本使用 | 神经网络与深度学习教程</title>
+<meta name="description" content="掌握 PyTorch 张量创建、类型转换、运算、索引变形、拼接，以及 autograd 自动微分和线性回归完整案例。">
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<div class="progress-bar" id="progress-bar"></div>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="../index.html"><span class="brand-mark">神</span><span class="brand-text">神经网络与深度学习<small>INTERACTIVE TUTORIAL</small></span></a>
+    <nav class="top-nav"><a href="../index.html">首页</a><a href="01-intro.html">课程</a><a href="../cheatsheet.html">速查</a><a href="../code.html">代码索引</a></nav>
+    <div class="header-actions">
+      <button class="search-trigger" aria-label="搜索"><span>搜索章节、概念、API…</span><kbd>Ctrl K</kbd></button>
+      <button class="icon-btn" id="theme-toggle" aria-label="切换主题">☾</button>
+      <button class="icon-btn menu-btn" id="menu-btn" aria-label="目录">☰</button>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div id="chapter-nav"></div>
+    <div class="side-divider"></div>
+    <div id="toc-wrap">
+      <p class="side-title">本章目录</p>
+      <ul class="toc-list">
+        <li><a href="#why">为什么用 PyTorch</a></li>
+        <li><a href="#tensor">张量的创建与类型</a></li>
+        <li><a href="#numpy">张量与 NumPy 互转</a></li>
+        <li><a href="#ops">张量运算</a></li>
+        <li><a href="#shape">索引、形状与拼接</a></li>
+        <li><a href="#autograd">自动微分 autograd</a></li>
+        <li><a href="#linear-regression">线性回归完整案例</a></li>
+        <li><a href="#summary">本章小结</a></li>
+      </ul>
+    </div>
+    <div class="side-card"><strong>对应代码</strong><br>day01 ～ day03 共 21 个示例，可在「代码索引」查看。</div>
+  </aside>
+
+  <main class="content">
+    <div class="article-head">
+      <span class="kicker">CHAPTER 02 · 工具</span>
+      <h1>PyTorch 基本使用</h1>
+      <p class="lead">张量是 PyTorch 的基本数据结构，自动微分是训练神经网络的引擎。本章把这两个核心概念讲透，并用线性回归把所有环节串起来。</p>
+      <div class="article-meta"><span class="pill primary">约 50 分钟</span><span class="pill">需要 Python 基础</span><span class="pill">含 21 个示例</span></div>
+    </div>
+
+    <h2 id="why">1. 为什么用 PyTorch</h2>
+    <p>PyTorch 是基于 Python 的深度学习框架，把数据封装成 <strong>Tensor（张量）</strong> 来处理。它的特点可以概括为：类似 NumPy 的张量计算、自动微分、动态计算图、GPU 加速，以及丰富的模型组件。</p>
+    <div class="grid-2">
+      <div class="mini-card"><h4>类 NumPy 的 API</h4><p><code>torch.zeros</code>、<code>torch.randn</code>、索引切片都和 NumPy 很像，迁移成本低。</p></div>
+      <div class="mini-card"><h4>动态计算图</h4><p>每次前向传播即时构建计算图，调试直观，特别适合研究与教学。</p></div>
+      <div class="mini-card"><h4>自动微分</h4><p><code>loss.backward()</code> 自动求梯度，省去手工推导链式法则。</p></div>
+      <div class="mini-card"><h4>GPU 与生态</h4><p>通过 <code>.to('cuda')</code> 切换设备，配合 torchvision 等库覆盖视觉与 NLP。</p></div>
+    </div>
+    <div class="callout tip"><div class="callout-title">环境准备</div><p>安装 CPU 版：<code>pip install torch torchvision matplotlib</code>。若机器有 NVIDIA GPU，请按官网指引选择对应的 CUDA 版本。</p></div>
+
+    <h2 id="tensor">2. 张量的创建与类型</h2>
+    <p>张量是元素类型相同的多维矩阵。标量是 0 维张量，向量是 1 维，矩阵是 2 维，彩色图像可以看作 3 维（H×W×C）。</p>
+    <div class="code-block"><div class="code-head"><span class="lang">PYTHON</span><span class="file">day01/01_张量的基本创建方式.py</span></div><pre><code>import torch
+
+# 1. 根据指定数据创建
+t1 = torch.tensor([[1, 2], [3, 4]])
+print(t1.dtype, t1.shape)        # torch.int64  torch.Size([2, 2])
+
+# 2. 根据形状创建（未初始化）
+t2 = torch.Tensor(2, 3)
+print(t2.shape)                  # torch.Size([2, 3])
+
+# 3. 指定元素类型
+t3 = torch.IntTensor([1, 2, 3])
+t4 = torch.FloatTensor([1.0, 2.0])
+t5 = torch.tensor([1, 2], dtype=torch.float32)</code></pre></div>
+    <p>线性张量与随机张量同样常用：<code>torch.arange(start, end, step)</code> 按步长生成，<code>torch.linspace(start, end, steps)</code> 按数量等分；<code>torch.randint</code>、<code>torch.rand</code>、<code>torch.randn</code> 分别生成整数、均匀分布和正态分布随机数。</p>
+    <div class="code-block"><div class="code-head"><span class="lang">PYTHON</span><span class="file">day01/02_创建线性和随机张量.py</span></div><pre><code>import torch
+
+print(torch.arange(0, 10, 2))       # tensor([0, 2, 4, 6, 8])
+print(torch.linspace(0, 1, 5))      # tensor([0.0000, 0.2500, 0.5000, 0.7500, 1.0000])
+print(torch.zeros(2, 3))            # 全 0
+print(torch.ones(2, 3))             # 全 1
+print(torch.full((2, 2), 7))        # 指定值
+
+torch.manual_seed(42)               # 固定随机种子，便于复现
+print(torch.randn(2, 3))            # 标准正态分布</code></pre></div>
+    <p>类型转换使用 <code>.type()</code>、<code>.half()</code>、<code>.float()</code>、<code>.long()</code> 等；<code>requires_grad</code> 决定张量是否参与梯度计算，后面会详细用到。</p>
+
+    <h2 id="numpy">3. 张量与 NumPy 互转</h2>
+    <p><code>Tensor.numpy()</code> 把张量转为数组，<code>torch.from_numpy()</code> 把数组转为张量。注意：两者<strong>共享内存</strong>，改一个会影响另一个；需要独立副本时加 <code>.copy()</code> 或用 <code>torch.tensor(array)</code>。</p>
+    <div class="code-block"><div class="code-head"><span class="lang">PYTHON</span><span class="file">day02/01_张量和numpy之间相互转换.py</span></div><pre><code>import torch
+import numpy as np
+
+t = torch.ones(2, 2)
+n = t.numpy()                 # 共享内存
+t.add_(1)
+print(n)                      # [[2. 2.] [2. 2.]]
+
+arr = np.array([[1, 2], [3, 4]])
+t2 = torch.from_numpy(arr)    # 共享内存
+t3 = torch.tensor(arr)        # 复制，不共享
+
+x = torch.tensor(3.14)
+print(x.item())               # 3.140000104904175，标量取 Python 数字</code></pre></div>
+
+    <h2 id="ops">4. 张量运算</h2>
+    <p>加减乘除可以用运算符，也可以用函数形式；<code>*</code> 是逐元素相乘（Hadamard 积），矩阵乘法用 <code>@</code> 或 <code>torch.matmul()</code>。</p>
+    <div class="code-block"><div class="code-head"><span class="lang">PYTHON</span><span class="file">day02/02_张量的基本运算.py · day02/03_张量的点乘和矩阵乘法.py</span></div><pre><code>import torch
+
+a = torch.tensor([[1, 2], [3, 4]])
+b = torch.tensor([[5, 6], [7, 8]])
+
+print(a + b)          # 加
+print(a - b)          # 减
+print(a * b)          # 逐元素相乘：[[ 5 12] [21 32]]
+print(a @ b)          # 矩阵乘法：[[19 22] [43 50]]
+print(torch.matmul(a, b))
+
+# 常见统计函数
+data = torch.randint(0, 10, [2, 3], dtype=torch.float32)
+print(data.mean(), data.sum(), data.max(), data.sqrt(), data.exp())</code></pre></div>
+    <div class="callout warn"><div class="callout-title">形状匹配错误几乎都是广播规则导致的</div><p>矩阵乘法要求前一个矩阵的列数等于后一个矩阵的行数，即 (n, m) × (m, p) = (n, p)。逐元素运算则依赖广播：相同维度或从尾部对齐后某一维为 1。</p></div>
+
+    <h2 id="shape">5. 索引、形状与拼接</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>操作</th><th>API</th><th>作用</th></tr></thead>
+      <tbody>
+        <tr><td>索引</td><td><code>data[0]</code>、<code>data[:, 0]</code></td><td>按行列取值，支持列表、范围、布尔、多维索引</td></tr>
+        <tr><td>变形</td><td><code>reshape()</code>、<code>view()</code></td><td>改变形状但不改变数据；view 要求张量连续</td></tr>
+        <tr><td>增减维度</td><td><code>squeeze()</code>、<code>unsqueeze()</code></td><td>去掉或添加一个长度为 1 的维度</td></tr>
+        <tr><td>维度交换</td><td><code>transpose()</code>、<code>permute()</code></td><td>交换两个维度 / 一次性重排多个维度</td></tr>
+        <tr><td>拼接</td><td><code>cat()</code>、<code>stack()</code></td><td>沿已有维度拼 / 在新维度上堆叠</td></tr>
+      </tbody>
+    </table></div>
+    <div class="code-block"><div class="code-head"><span class="lang">PYTHON</span><span class="file">day02/06_张量的形状操作.py · day02/07_张量的拼接.py</span></div><pre><code>import torch
+
+x = torch.randn(4, 4)
+print(x[:2, :3])                 # 前 2 行、前 3 列
+print(x[x[:, 2] > 0])            # 第 3 列大于 0 的行
+
+y = x.reshape(2, 8)              # 改变形状
+z = x.unsqueeze(0)               # (1, 4, 4)，常用于增加 batch 维
+w = x.transpose(0, 1)            # (4, 4)，交换维度
+
+a = torch.ones(2, 3)
+b = torch.zeros(2, 3)
+print(torch.cat([a, b], dim=0))  # (4, 3)：沿行拼
+print(torch.stack([a, b], dim=0))# (2, 2, 3)：新维度</code></pre></div>
+
+    <h2 id="autograd">6. 自动微分 autograd</h2>
+    <p>训练网络时要根据损失函数对参数的梯度更新权重。<code>torch.autograd</code> 会自动记录计算过程并求梯度：设置 <code>requires_grad=True</code>，调用 <code>.backward()</code>，梯度就积累到 <code>.grad</code> 中。</p>
+    <div class="formula">更新公式：w ← w − 学习率 × ∂loss/∂w</div>
+    <div class="code-block"><div class="code-head"><span class="lang">PYTHON</span><span class="file">day02/08_自动微分模块入门案例.py · day02/09_自动微分模块案例.py</span></div><pre><code>import torch
+
+x = torch.tensor(10.0, requires_grad=True)
+y = x ** 2 + 20
+y.backward()
+print(x.grad)        # tensor(20.)，即 2x
+
+# 梯度下降求 y = x² + 20 的极小值
+x = torch.tensor(10.0, requires_grad=True)
+for i in range(100):
+    y = x ** 2 + 20
+    if x.grad is not None:
+        x.grad.zero_()          # 清空上一次梯度，否则会累加
+    y.backward()
+    with torch.no_grad():
+        x -= 0.1 * x.grad
+print(x.item())                 # 接近 0</code></pre></div>
+    <div class="callout warn"><div class="callout-title">三个高频坑</div><p>① 只有标量才能直接 <code>backward()</code>（向量需传入梯度权重）；② 每轮训练前要 <code>zero_grad()</code>；③ 更新参数时必须在 <code>torch.no_grad()</code> 上下文或 <code>with</code> 块中，避免被计算图记录。</p></div>
+    <p><code>.detach()</code> 可以把张量从计算图中剥离，常用于冻结部分网络或取数值做可视化。</p>
+
+    <h2 id="linear-regression">7. 完整案例：线性回归</h2>
+    <p>PyTorch 模型构建通常分四步：<strong>准备数据 → 构建模型 → 定义损失与优化器 → 循环训练</strong>。下面用一个 y = 0.8x + 0.6 的合成数据集演示。</p>
+    <ol class="steps">
+      <li><b>准备数据</b>：用 TensorDataset 包装样本，用 DataLoader 按 batch 打乱读取。</li>
+      <li><b>构建模型</b>：继承 <code>nn.Module</code>，在 <code>__init__</code> 定义层，在 <code>forward</code> 定义计算。</li>
+      <li><b>训练循环</b>：前向 → 计算损失 → 清零梯度 → 反向传播 → 参数更新。</li>
+      <li><b>观察结果</b>：打印损失曲线，看学到的权重是否接近真实值。</li>
+    </ol>
+    <div class="code-block"><div class="code-head"><span class="lang">PYTHON</span><span class="file">day03/03_PyTorch框架_模拟线性回归.py</span></div><pre><code>import torch
+import torch.nn as nn
+from torch.utils.data import TensorDataset, DataLoader
+
+# 1. 构造数据 y = 0.8x + 0.6 + 噪声
+x = torch.linspace(0, 10, 200).reshape(-1, 1)
+y = 0.8 * x + 0.6 + torch.randn(x.shape) * 0.3
+loader = DataLoader(TensorDataset(x, y), batch_size=16, shuffle=True)
+
+# 2. 定义模型
+class LinearModel(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.linear = nn.Linear(1, 1)
+
+    def forward(self, x):
+        return self.linear(x)
+
+model = LinearModel()
+criterion = nn.MSELoss()                       # 均方误差
+optimizer = torch.optim.SGD(model.parameters(), lr=0.02)
+
+# 3. 训练
+for epoch in range(100):
+    for bx, by in loader:
+        pred = model(bx)
+        loss = criterion(pred, by)
+        optimizer.zero_grad()
+        loss.backward()
+        optimizer.step()
+    if epoch % 20 == 0:
+        print(f'epoch {epoch:3d}  loss {loss.item():.4f}')
+
+w, b = model.linear.weight.item(), model.linear.bias.item()
+print(f'学到 w={w:.3f}, b={b:.3f}  (真实值 w=0.8, b=0.6)')</code></pre></div>
+    <div class="callout tip"><div class="callout-title">把这段循环抄进肌肉记忆</div><p><code>前向 → loss → zero_grad → backward → step</code> 这五步在后面 CNN、RNN、Transformer 案例中完全一样，变的只是数据和模型。</p></div>
+
+    <h2 id="summary">8. 本章小结</h2>
+    <div class="takeaway"><h3>带走这几条</h3><ul>
+      <li>Tensor 是 PyTorch 的核心，支持创建、类型转换、索引、变形、拼接与丰富运算。</li>
+      <li>Tensor 与 NumPy 可以互转，但默认共享内存；用 <code>copy()</code> 获得独立副本。</li>
+      <li><code>requires_grad=True</code> + <code>backward()</code> 构成自动微分；每轮需清零梯度。</li>
+      <li>标准训练流程：数据 → 模型 → 损失函数/优化器 → 训练循环 → 评估。</li>
+    </ul></div>
+    <details class="quiz"><summary>自测：为什么每次反向传播前要调用 optimizer.zero_grad()？</summary><p>因为 PyTorch 的梯度是累加的。如果不清零，本轮梯度会叠加上一轮的值，导致更新方向与幅度出错。</p></details>
+
+    <div class="takeaway"><h3>🎯 动手任务</h3><ul><li>把线性回归示例的学习率从 <code>0.02</code> 改成 <code>0.5</code>，观察损失是否震荡甚至发散。</li><li>用 <code>torch.arange(24).reshape(2, 3, 4)</code> 创建一个三维张量，再用 <code>permute(2, 0, 1)</code> 交换维度并打印形状。</li><li>故意去掉 <code>optimizer.zero_grad()</code> 跑 5 轮，看看梯度累加后会发生什么。</li></ul></div>
+
+  <div class="article-nav">
+      <a href="01-intro.html"><span>上一页</span>← 第 01 章 · 深度学习简介</a>
+      <a href="03-neural-network.html"><span>下一页</span>第 03 章 · 神经网络基础 →</a>
+    </div>
+  </main>
+</div>
+
+<div class="search-modal" id="search-modal" role="dialog" aria-label="站内搜索"><div class="search-box"><div class="search-input-wrap"><span>🔍</span><input id="search-input" type="search" placeholder="搜索章节、概念、API…" autocomplete="off"><button class="icon-btn" id="search-close" aria-label="关闭">✕</button></div><div class="search-results" id="search-results"></div></div></div>
+<footer class="site-footer"><div class="footer-inner"><span>神经网络与深度学习 · 交互式教程</span><a href="../index.html">返回首页</a></div></footer>
+<script src="../assets/js/site.js"></script>
+<script src="../assets/js/cursor-fx.js"></script>
+<script src="../assets/js/demos.js"></script>
+</body>
+</html>

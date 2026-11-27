@@ -1,0 +1,15 @@
+# 操作系统与编辑器
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Python 缓存
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# 大型压缩包（教程站点不需要）
+*.zip
+*.tar.gz

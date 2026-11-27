@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 04 章 · 卷积神经网络 | 神经网络与深度学习教程</title>
+<meta name="description" content="图像基础、卷积层计算、Padding 与 Stride、池化层，以及使用 CIFAR-10 训练图像分类网络。">
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<div class="progress-bar" id="progress-bar"></div>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="../index.html"><span class="brand-mark">神</span><span class="brand-text">神经网络与深度学习<small>INTERACTIVE TUTORIAL</small></span></a>
+    <nav class="top-nav"><a href="../index.html">首页</a><a href="01-intro.html">课程</a><a href="../cheatsheet.html">速查</a><a href="../code.html">代码索引</a></nav>
+    <div class="header-actions">
+      <button class="search-trigger" aria-label="搜索"><span>搜索章节、概念、API…</span><kbd>Ctrl K</kbd></button>
+      <button class="icon-btn" id="theme-toggle" aria-label="切换主题">☾</button>
+      <button class="icon-btn menu-btn" id="menu-btn" aria-label="目录">☰</button>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div id="chapter-nav"></div>
+    <div class="side-divider"></div>
+    <div id="toc-wrap">
+      <p class="side-title">本章目录</p>
+      <ul class="toc-list">
+        <li><a href="#image">图像基础</a></li>
+        <li><a href="#conv">卷积层计算</a></li>
+        <li><a href="#conv-demo">交互：卷积核实验室</a></li>
+        <li><a href="#padding">Padding 与 Stride</a></li>
+        <li><a href="#pooling">池化层</a></li>
+        <li><a href="#cifar">CIFAR-10 分类案例</a></li>
+        <li><a href="#summary">本章小结</a></li>
+      </ul>
+    </div>
+    <div class="side-card"><strong>对应代码</strong><br>day06 ～ day07：卷积/池化 API 与图像分类案例。</div>
+  </aside>
+
+  <main class="content">
+    <div class="article-head">
+      <span class="kicker">CHAPTER 04 · 视觉</span>
+      <h1>卷积神经网络</h1>
+      <p class="lead">把全连接层换成卷积层，网络就获得了「局部感受野」和「权重共享」两大能力。这正是计算机视觉任务爆发的起点。</p>
+      <div class="article-meta"><span class="pill primary">约 60 分钟</span><span class="pill">含 1 个交互实验</span><span class="pill">图像分类实战</span></div>
+    </div>
+
+    <h2 id="image">1. 图像基础</h2>
+    <p>图像由像素点组成，每个像素的取值范围为 <code>[0, 255]</code>：0 最暗，255 最亮。灰度图是二维矩阵 (H, W)；彩色图由 RGB 三个通道组成，形状通常为 <code>(H, W, C)</code>，其中 C=3。</p>
+    <div class="code-block"><div class="code-head"><span class="lang">PYTHON</span><span class="file">day06/03_绘制图像.py</span></div><pre><code>import matplotlib.pyplot as plt
+
+img = plt.imread('data/img.jpg')      # 读取图像，得到 numpy 数组
+print(img.shape)                      # (高, 宽, 通道数)
+plt.imshow(img)
+plt.axis('off')
+plt.show()
+
+# 像素值理解：创建一个 4×4 的灰度图
+import numpy as np
+gray = np.array([[0, 85, 170, 255]] * 4, dtype=np.uint8)
+plt.imshow(gray, cmap='gray', vmin=0, vmax=255)
+plt.show()</code></pre></div>
+    <p>PyTorch 中卷积层接收的是 <code>(N, C, H, W)</code>：批次、通道、高、宽。注意与 matplotlib 的 HWC 顺序不同。</p>
+
+    <h2 id="conv">2. 卷积层计算</h2>
+    <p>卷积运算本质是<strong>卷积核与输入局部区域做点积</strong>：把小窗口在图像上滑动，每个位置得到一个数值，组成特征图（feature map）。</p>
+    <div class="figure">
+      <svg viewBox="0 0 660 230" role="img" aria-label="3×3 卷积核在 5×5 输入上滑动得到 3×3 特征图">
+        <g fill="var(--surface)" stroke="var(--border)">
+          <rect x="30" y="40" width="150" height="150" rx="8"/>
+          <rect x="255" y="40" width="90" height="90" rx="8" stroke="var(--primary)"/>
+          <rect x="425" y="55" width="120" height="120" rx="8"/>
+        </g>
+        <g stroke="var(--border)" fill="none">
+          <path d="M80 40 V190 M130 40 V190 M30 90 H180 M30 140 H180"/>
+          <path d="M285 40 V130 M330 40 V130 M255 85 H345"/>
+          <path d="M465 55 V175 M505 55 V175 M425 95 H545 M425 135 H545"/>
+        </g>
+        <text x="105" y="212" text-anchor="middle" font-size="13" fill="var(--text-soft)">输入 5×5</text>
+        <text x="300" y="150" text-anchor="middle" font-size="13" fill="var(--primary)">卷积核 3×3</text>
+        <text x="485" y="197" text-anchor="middle" font-size="13" fill="var(--text-soft)">特征图 3×3</text>
+        <path d="M185 115 L245 85" stroke="var(--primary)" stroke-width="2" marker-end="url(#carrow)"/>
+        <path d="M355 85 L415 105" stroke="var(--primary)" stroke-width="2" marker-end="url(#carrow)"/>
+        <defs><marker id="carrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="var(--primary)"/></marker></defs>
+      </svg>
+      <figcaption>5×5 输入经过 3×3 卷积核，得到 3×3 输出（无填充、步长为 1）</figcaption>
+    </div>
+    <p><strong>多通道卷积</strong>：每个卷积核同时作用于所有输入通道，把各通道结果相加得到一个输出通道；使用 K 个卷积核就得到 K 个输出通道。因此卷积层的参数量是 <code>C_in × K_size × K_size × C_out + C_out</code>。</p>
+    <div class="code-block"><div class="code-head"><span class="lang">PYTHON</span><span class="file">day06/04_卷积层API介绍.py</span></div><pre><code>import torch
+import torch.nn as nn
+
+conv = nn.Conv2d(in_channels=1, out_channels=6, kernel_size=3,
+                 padding=0, stride=1)
+x = torch.randn(1, 1, 5, 5)       # (batch, channels, height, width)
+out = conv(x)                      # (1, 6, 3, 3)
+print(out.shape)
+print(conv.weight.shape)           # (6, 1, 3, 3)
+print(conv.bias.shape)             # (6,)</code></pre></div>
+
+    <div class="demo" id="conv-demo">
+      <div class="demo-head"><span class="live">LIVE</span><h3>交互实验 ③：卷积核实验室</h3></div>
+      <div class="demo-body">
+        <p>点击左侧 5×5 输入图的格子切换像素值（0 → 128 → 255），再选择不同的卷积核，右侧 3×3 特征图会实时重算。暖色代表正响应，冷色代表负响应。</p>
+        <div class="matrix-row">
+          <div class="matrix-panel"><h4>输入 5×5（点击编辑）</h4><div class="grid-matrix" id="conv-input" style="grid-template-columns:repeat(5,1fr);width:200px;margin:auto"></div></div>
+          <div class="matrix-panel"><h4>卷积核 3×3</h4><div class="grid-matrix" id="conv-kernel-grid" style="grid-template-columns:repeat(3,1fr);width:130px;margin:auto"></div></div>
+          <div class="matrix-panel"><h4>输出特征图 3×3</h4><div class="grid-matrix" id="conv-output" style="grid-template-columns:repeat(3,1fr);width:150px;margin:auto"></div></div>
+        </div>
+        <div class="demo-actions" style="align-items:center">
+          <select id="conv-kernel" style="width:auto;min-width:170px">
+            <option value="edge">边缘检测</option>
+            <option value="sharpen">锐化</option>
+            <option value="blur">均值模糊</option>
+            <option value="emboss">浮雕</option>
+          </select>
+          <button class="btn btn-ghost" id="conv-reset">恢复图形</button>
+        </div>
+        <p class="demo-caption" id="conv-info"></p>
+        <div class="legend"><span><i style="background:#ff9a6b"></i>正响应（亮）</span><span><i style="background:#8fb4ff"></i>负响应（暗/边缘）</span></div>
+      </div>
+    </div>
+
+    <h2 id="padding">3. Padding 与 Stride</h2>
+    <p>连续卷积会让图像越变越小。若希望输出尺寸保持不变，可在输入周围补零（<strong>Padding</strong>）；<strong>Stride</strong> 是卷积核每次滑动的像素数，步长越大，输出越小、计算量越低。</p>
+    <div class="formula">输出尺寸 = ⌊(H + 2p − k) / s⌋ + 1</div>
+    <p>其中 H 为输入边长，p 为 padding，k 为卷积核大小，s 为步长。例如 32×32 输入，k=3、p=1、s=1，则输出仍为 32×32。</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>设置</th><th>效果</th><th>典型用途</th></tr></thead>
+      <tbody>
+        <tr><td>p=0, s=1</td><td>尺寸减小 k−1</td><td>早期特征提取，压缩空间信息</td></tr>
+        <tr><td>p=1, k=3, s=1</td><td>尺寸不变</td><td>堆叠多层卷积，保持分辨率</td></tr>
+        <tr><td>s=2</td><td>尺寸约减半</td><td>替代池化进行下采样</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="pooling">4. 池化层</h2>
+    <p>池化层对每个通道单独做下采样，主要作用是<strong>降维、减少参数与计算量，并带来一定的平移不变性</strong>。输出通道数与输入相同。</p>
+    <div class="grid-2">
+      <div class="mini-card"><h4>最大池化 MaxPool</h4><p>取窗口内最大值，保留最显著的特征响应，最常用。</p></div>
+      <div class="mini-card"><h4>平均池化 AvgPool</h4><p>取窗口平均值，保留整体信息，更平滑。</p></div>
+    </div>
+    <div class="code-block"><div class="code-head"><span class="lang">PYTHON</span><span class="file">day06/05_池化层API介绍.py</span></div><pre><code>import torch
+import torch.nn as nn
+
+x = torch.randn(1, 6, 32, 32)
+maxpool = nn.MaxPool2d(kernel_size=2, stride=2)
+avgpool = nn.AvgPool2d(kernel_size=2, stride=2)
+print(maxpool(x).shape)     # (1, 6, 16, 16)
+print(avgpool(x).shape)     # (1, 6, 16, 16)</code></pre></div>
+
+    <h2 id="cifar">5. 实战：CIFAR-10 图像分类</h2>
+    <p>CIFAR-10 包含 10 类、60000 张 32×32 彩色图像（50000 训练 + 10000 测试）。用 <code>torchvision.datasets.CIFAR10</code> 一键下载，再搭建「卷积 → 池化 → 展平 → 全连接」的网络。</p>
+    <ol class="steps">
+      <li><b>加载数据集</b>：用 transforms.ToTensor() 转为张量，DataLoader 按 batch 读取。</li>
+      <li><b>搭建网络</b>：两组 Conv2d + ReLU + MaxPool2d，最后接 Linear(…, 10)。</li>
+      <li><b>训练</b>：交叉熵损失 + Adam 优化器，循环若干 epoch。</li>
+      <li><b>测试</b>：在 10000 张测试图上统计准确率。</li>
+    </ol>
+    <div class="code-block"><div class="code-head"><span class="lang">PYTHON</span><span class="file">day07/01_CNN案例_图像分类.py（节选）</span></div><pre><code>import torch
+import torch.nn as nn
+import torchvision
+import torchvision.transforms as transforms
+from torch.utils.data import DataLoader
+
+train_set = torchvision.datasets.CIFAR10(
+    root='data', train=True, download=True,
+    transform=transforms.ToTensor())
+train_loader = DataLoader(train_set, batch_size=64, shuffle=True)
+
+class CNN(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.features = nn.Sequential(
+            nn.Conv2d(3, 32, 3, padding=1), nn.ReLU(), nn.MaxPool2d(2),
+            nn.Conv2d(32, 64, 3, padding=1), nn.ReLU(), nn.MaxPool2d(2))
+        self.classifier = nn.Sequential(
+            nn.Flatten(), nn.Linear(64 * 8 * 8, 128),
+            nn.ReLU(), nn.Linear(128, 10))
+
+    def forward(self, x):
+        return self.classifier(self.features(x))
+
+model = CNN()
+criterion = nn.CrossEntropyLoss()
+optimizer = torch.optim.Adam(model.parameters(), lr=1e-3)
+
+for epoch in range(10):
+    for images, labels in train_loader:
+        pred = model(images)
+        loss = criterion(pred, labels)
+        optimizer.zero_grad()
+        loss.backward()
+        optimizer.step()
+    print('epoch', epoch, 'loss', round(loss.item(), 4))</code></pre></div>
+    <div class="callout tip"><div class="callout-title">准确率不理想？按顺序排查</div><p>增加卷积核输出通道数、加深网络、增大全连接层、调整学习率、增加训练轮次、加入数据增强与 BatchNorm。别一次改太多，每次只改一个变量。</p></div>
+
+    <h2 id="summary">6. 本章小结</h2>
+    <div class="takeaway"><h3>带走这几条</h3><ul>
+      <li>图像是像素矩阵，PyTorch 卷积层使用 NCHW 顺序。</li>
+      <li>卷积 = 局部点积 + 权重共享；K 个卷积核产生 K 个输出通道。</li>
+      <li>输出尺寸由 H、padding、kernel、stride 共同决定，公式要会算。</li>
+      <li>池化降维，卷积提特征，全连接做分类；训练循环与第 03 章完全一致。</li>
+    </ul></div>
+    <details class="quiz"><summary>自测：输入 32×32×3，使用 16 个 3×3 卷积核且 padding=1，输出形状是什么？</summary><p>空间尺寸保持 32×32，通道数变为 16，即 (N, 16, 32, 32)。</p></details>
+
+    <div class="takeaway"><h3>🎯 动手任务</h3><ul><li>在「卷积核实验室」里把中心像素改为 255、四周为 0，对比边缘检测与均值模糊的输出差异。</li><li>手算：输入 32×32、卷积核 5×5、padding=2、stride=2 的输出边长是多少？（答案：16）</li><li>把 CIFAR-10 网络的卷积通道数 32→64、64→128，训练 3 轮看参数量与时耗如何变化。</li></ul></div>
+
+  <div class="article-nav">
+      <a href="03-neural-network.html"><span>上一页</span>← 第 03 章 · 神经网络基础</a>
+      <a href="05-rnn.html"><span>下一页</span>第 05 章 · 循环神经网络 →</a>
+    </div>
+  </main>
+</div>
+
+<div class="search-modal" id="search-modal" role="dialog" aria-label="站内搜索"><div class="search-box"><div class="search-input-wrap"><span>🔍</span><input id="search-input" type="search" placeholder="搜索章节、概念、API…" autocomplete="off"><button class="icon-btn" id="search-close" aria-label="关闭">✕</button></div><div class="search-results" id="search-results"></div></div></div>
+<footer class="site-footer"><div class="footer-inner"><span>神经网络与深度学习 · 交互式教程</span><a href="../index.html">返回首页</a></div></footer>
+<script src="../assets/js/site.js"></script>
+<script src="../assets/js/cursor-fx.js"></script>
+<script src="../assets/js/demos.js"></script>
+</body>
+</html>
